@@ -42,12 +42,12 @@ The video is fisheye, as it comes from the camera.
 IM-TAP does not choose the codec: it passes on what the air unit sends.
 The **video mode set on the O4** decides it:
 
-| O4 video mode | Stream from IM-TAP |
-|---|---|
-| **4K 60 fps** | H.264 (High), 60 fps armed |
-| **1080p 100 fps** | H.265 (Main), 100 fps armed, about 66 Mbit/s |
+| O4 video mode | Codec | Armed | Disarmed |
+|:---|:---|:---|:---|
+| **4K 60 fps** | H.264 (High) | 60 fps | 30 fps |
+| **1080p 100 fps** | H.265 (Main) | 100 fps, about 66 Mbit/s | 30 fps |
 
-With the drone disarmed the stream drops to about 30 fps. IM-LINK recognizes the codec by itself.
+IM-LINK recognizes the codec by itself.
 
 ## Works with IM-LINK
 
