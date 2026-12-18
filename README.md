@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo-imtap.png" width="560" alt="IM-TAP · 60 Mbit/s">
+  <img src="docs/logo-imtap.png" width="560" alt="IM-TAP · 60 Mbit/s · native H.264 / H.265 · no OSD">
 </p>
 
 <p align="center">
