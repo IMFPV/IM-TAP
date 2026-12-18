@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>The drone's native video from your DJI Goggles 3, over USB-C.</b><br>
-  H.264 High · 1440×1080 · up to 60 Mbit/s · no OSD · no re-encode
+  H.264 or H.265 · 1440×1080 · up to 100 fps · no OSD · no re-encode
 </p>
 
 <p align="center">
@@ -30,12 +30,24 @@
 Stock DJI Goggles 3 share a reduced live view, about 10 Mbit/s.
 IM-TAP is an add-on for the goggles that gives you the **drone's own video stream** over the USB-C cable instead:
 
-- **Native H.264 (High profile)**, 1440×1080, up to **60 Mbit/s**: the stream the drone sends, untouched.
+- **The drone's own stream**, untouched: 1440×1080, H.264 or H.265 depending on the O4 video mode (see below).
 - **No OSD** in the picture: clean footage for recording and streaming.
 - **No re-encode**: the original stream is passed through as it is, so you can record it bit-exact.
 - **Auto-start** (optional): a background service on your computer starts the tap again when needed.
 
 The video is fisheye, as it comes from the camera.
+
+### Codec and frame rate
+
+IM-TAP does not choose the codec: it passes on what the air unit sends.
+The **video mode set on the O4** decides it:
+
+| O4 video mode | Stream from IM-TAP |
+|---|---|
+| **4K 60 fps** | H.264 (High), 60 fps armed |
+| **1080p 100 fps** | H.265 (Main), 100 fps armed, about 66 Mbit/s |
+
+With the drone disarmed the stream drops to about 30 fps. IM-LINK recognizes the codec by itself.
 
 ## Works with IM-LINK
 
@@ -114,7 +126,7 @@ The source of everything IM-TAP runs on the goggles is in [`src/`](src):
 | [`grey_idr.h`](src/grey_idr.h) | Builds a grey start picture, so a player can join the stream at any moment |
 | [`drone_tap.sh`](src/drone_tap.sh) | Starts and stops the goggles' media server with the tap |
 
-The tap runs in RAM only: it is not written into the goggles' firmware.
+The tap is loaded at run time into the goggles' media server. Its files are stored in `/vendor/odji/imtap`; DJI's own firmware files are not changed.
 
 ### Build from source
 
@@ -142,8 +154,8 @@ IM-TAP is built on open research by the DJI Goggles 3 community:
 
 - [OpenG3](https://github.com/LeZed97/OpenG3) (AGPL-3.0): the drone video tap point and the grey start picture.
   IM-TAP's tap is a port of OpenG3's tap.
-- [OpenDJI](https://github.com/LAP87/OpenDJI) (MIT): research and ADB root tooling for the Goggles 3.
-- [Tinkerglass](https://github.com/tinkerglass-org/tinkerglass) (AGPL-3.0): mod platform and research for the Goggles 3.
+- [OpenDJI](https://github.com/LAP87/OpenDJI) (MIT): DUML and ADB root on the Goggles 3.
+- [Tinkerglass](https://github.com/tinkerglass-org/tinkerglass) (AGPL-3.0): DUML over WebUSB and the SELinux permissive setup.
 
 Thanks to all of them for sharing their work.
 

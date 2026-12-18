@@ -151,8 +151,6 @@ int main(int argc, char **argv) {
         struct timeval tv = { 0, 200000 }; /* 200ms: drop on a slow (Wi-Fi) client */
         setsockopt(cfd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof tv);
 
-        int dropping = 0;
-
         /* late joiner: grey IDR first (decoder start), then the real SPS/PPS.
          * Send in chunks; drop the frame if the client lags (EAGAIN), never
          * close it (a slow Wi-Fi client must not kill the stream). */
@@ -193,14 +191,6 @@ int main(int argc, char **argv) {
             if (len == 0 || len > sizeof buf - 4 || (ssize_t)len != r - 4) continue;
             cache_ps(frame, len);
 
-            /* while dropping after a stalled send: skip everything until an IDR,
-             * then resume on it (P-frames that reference a dropped frame are
-             * useless and would just smear the picture) */
-            if (dropping) {
-                if (!is_idr(frame, len)) continue;
-                dropping = 0;
-            }
-
             /* periodic parameter-set reinjection (every second) */
             if (now_ms() - last_ps >= 1000) {
                 if (ps_sps_len) {
@@ -214,14 +204,15 @@ int main(int argc, char **argv) {
                 last_ps = now_ms();
             }
 
-            /* forward the frame; on a slow (Wi-Fi) client drop everything until
-             * the next IDR and ask for a fresh keyframe — never close */
+            /* forward the frame; on a stalled send drop ONLY this frame and
+             * resume with the next one + fresh SPS/PPS (the GDR stream repairs
+             * the picture by itself in under a second — never wait for an IDR) */
             uint32_t off = 0;
             while (off < len) {
                 ssize_t w = send(cfd, frame + off, len - off, MSG_NOSIGNAL);
                 if (w < 0) {
                     if (errno == EAGAIN || errno == EWOULDBLOCK) {
-                        dropping = 1;
+                        last_ps = 0; /* force SPS/PPS reinjection with the next frame */
                         request_keyframe();
                         break;
                     }
