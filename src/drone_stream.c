@@ -136,11 +136,13 @@ int main(int argc, char **argv) {
     fprintf(stderr, "drone_stream: grey IDR %zu bytes\n", grey_len);
 
     uint64_t last_ps = 0;
+    uint64_t last_ok = 0;   /* last time a client write actually made progress */
 
     for (;;) {
         int cfd = accept(lfd, NULL, NULL);
         if (cfd < 0) { perror("accept"); continue; }
         fprintf(stderr, "drone_stream: client connected\n");
+        last_ok = now_ms();
 
         int one = 1;
         setsockopt(cfd, SOL_SOCKET, SO_KEEPALIVE, &one, sizeof one);
@@ -214,12 +216,20 @@ int main(int argc, char **argv) {
                     if (errno == EAGAIN || errno == EWOULDBLOCK) {
                         last_ps = 0; /* force SPS/PPS reinjection with the next frame */
                         request_keyframe();
+                        /* a client that stopped reading must not block us forever:
+                         * after 3 s without any write progress, drop it and accept
+                         * the next one (about-to-die phone/app, dead adb forward). */
+                        if (now_ms() - last_ok > 3000) {
+                            fprintf(stderr, "drone_stream: client stalled >3s, dropping\n");
+                            goto client_gone;
+                        }
                         break;
                     }
                     goto client_gone;
                 }
                 if (w == 0) break;
                 off += (uint32_t)w;
+                last_ok = now_ms();
             }
         }
 client_gone:
