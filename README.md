@@ -68,6 +68,22 @@ you need **[IM-LINK Pro](https://github.com/IMFPV/IM-LINK)**.
 
 IM-LINK also works **without** IM-TAP, with stock goggles: IM-TAP is optional.
 
+## What you need
+
+IM-TAP is a small mod that runs **on your DJI Goggles**. It makes the goggles send the drone's
+full native video to your computer over USB. **On its own it shows nothing** — you watch and record
+it in **IM-LINK Pro** on the computer.
+
+Install once, in this order:
+
+1. **On the computer:** [IM-LINK Pro](https://github.com/IMFPV/IM-LINK) — the app that shows and records the video.
+2. **On the computer:** the **IM-TAP Installer** (from the [Releases](../../releases) page) — it installs IM-TAP onto the goggles over USB.
+   - **macOS:** unzip `IM-TAP-Desktop-…zip` and run `Build-Mac.command`. Needs [Homebrew](https://brew.sh) (`python`, `libusb`, `android-platform-tools`).
+   - **Windows:** run `Build-Windows.cmd`. Needs the WinUSB driver via [Zadig](https://zadig.akeo.ie) for Goggles 3; **Goggles N3** also needs **DJI Assistant 2**.
+3. **On the goggles:** nothing to download — the installer puts IM-TAP there for you.
+
+Full steps are below, and in the PDF/video guides on the [Releases](../../releases) page.
+
 ## Requirements
 
 - **DJI Goggles 3** on a tested firmware (see [Tested with](#tested-with)), or **DJI Goggles Integra** (a one-time SD bootstrap enables it).
