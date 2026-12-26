@@ -33,7 +33,7 @@ IM-TAP is an add-on for the goggles that gives you the **drone's own video strea
 | Goggles | Native stream | Also needed |
 |:---|:---|:---|
 | **DJI Goggles 3** | 60+ Mbit/s | nothing else on the goggles |
-| **DJI Goggles Integra** | up to 50 Mbit/s | HaloOS already installed on the goggles |
+| **DJI Goggles Integra** | up to 50 Mbit/s | a one-time SD bootstrap, then nothing else |
 
 
 - **The drone's own stream**, untouched: 1440×1080, H.264 or H.265 depending on the O4 video mode (see below).
@@ -58,15 +58,19 @@ IM-LINK recognizes the codec by itself.
 
 ## Works with IM-LINK
 
-IM-TAP is made for [IM-LINK](https://github.com/IMFPV/IM-LINK), the free app that shows the goggles' video
-on your Mac or PC. With IM-TAP, IM-LINK reads the native stream over the USB cable, records the original
+IM-TAP is made for [IM-LINK](https://github.com/IMFPV/IM-LINK), the app that shows the goggles' video
+on your Mac or PC. IM-LINK reads the IM-TAP stream over the USB cable, records the original
 file bit-exact and can straighten the fisheye with **Correct the lens**.
+
+**IM-TAP is free and open.** To get the native video stream inside the app (Goggles 3 / N3 / Integra)
+you need **[IM-LINK Pro](https://github.com/IMFPV/IM-LINK)**.
+*IM-TAP è gratis e open. Per avere il flusso video nativo dentro l'app (Goggles 3 / N3 / Integra) serve IM-LINK Pro.*
 
 IM-LINK also works **without** IM-TAP, with stock goggles: IM-TAP is optional.
 
 ## Requirements
 
-- **DJI Goggles 3** on a tested firmware (see [Tested with](#tested-with)), or **DJI Goggles Integra** with **HaloOS** installed.
+- **DJI Goggles 3** on a tested firmware (see [Tested with](#tested-with)), or **DJI Goggles Integra** (a one-time SD bootstrap enables it).
   No other goggles are supported.
 - A data cable: **USB-C** for Goggles 3, **USB-A to USB-C** for Integra (USB-C to USB-C did not work in our tests).
 - A **Mac with Apple Silicon**, macOS 14 or later.
@@ -98,10 +102,20 @@ IM-LINK also works **without** IM-TAP, with stock goggles: IM-TAP is optional.
 
 **Goggles Integra**
 
-1. In the HaloOS menu, turn **ADB on** and **Fast USB off**.
-2. Connect the goggles with a **USB-A to USB-C** cable. No OTG setting is needed.
-3. Press **Detect goggles**, then **Continue**, then **Install** and confirm. Keep the cable connected until it finishes.
-4. Open IM-LINK, choose **INTEGRA** as video source, then power on the drone last.
+First time only — enable adb root (once):
+
+1. In IM-TAP Installer, open the Integra page and press **Prepare Integra SD**, choose a microSD and write it.
+2. Power off the goggles, insert the microSD, power on.
+3. Wait ~30 seconds, then power off.
+4. Remove the microSD and power on again. The goggles now have **adb root** (`2ca3:0021`) and keep it until a factory reset.
+
+Then install IM-TAP (once):
+
+5. Connect the goggles with a **USB-A to USB-C** cable (USB-C to USB-C does not work). No OTG setting is needed.
+6. Press **Detect goggles**, then **Continue**, then **Install** and confirm. Keep the cable connected until it finishes.
+7. Open IM-LINK, choose **INTEGRA** as video source, then power on the drone last.
+
+Daily use: goggles → IM-LINK → INTEGRA · IM-TAP → power on the O4. Closing IM-LINK returns the goggles to stock.
 
 The installer runs on your computer only and does not connect to any online service.
 It changes nothing on the goggles while it is only checking their status.
@@ -110,12 +124,12 @@ It changes nothing on the goggles while it is only checking their status.
 
 - **Switch to STOCK** (Goggles 3) pauses IM-TAP and keeps its files. **Enable IM-TAP** brings it back.
 - **Uninstall IM-TAP** removes the IM-TAP files from the goggles. On Goggles 3 it also removes the auto-start
-  from your computer and restores SELinux. On Integra, HaloOS stays installed. Restart the goggles when the app asks for it, then check the DJI video.
+  from your computer and restores SELinux. Restart the goggles when the app asks for it, then check the DJI video.
 
 ## Tested with
 
 - **DJI Goggles 3**, firmware **01.00.16.00**, with O4 air units.
-- **DJI Goggles Integra** with HaloOS, with an O4 air unit.
+- **DJI Goggles Integra** (IM-TAP), with an O4 air unit.
 
 DJI firmware updates can change the goggles and stop IM-TAP from working.
 **Before updating the goggles, check this page** for a new tested version.
@@ -188,8 +202,7 @@ IM-TAP is built on open research by the DJI Goggles 3 community:
   IM-TAP's tap is a port of OpenG3's tap.
 - [OpenDJI](https://github.com/LAP87/OpenDJI) (MIT): DUML and ADB root on the Goggles 3.
 - [Tinkerglass](https://github.com/tinkerglass-org/tinkerglass) (AGPL-3.0): DUML over WebUSB and the SELinux permissive setup.
-- [HaloOS](https://halo.racecopter.io) by shambler and the Halo Project: required on the Goggles Integra.
-  IM-TAP on Integra uses the fast USB video interface that HaloOS sets up.
+- [OpenG2](https://github.com/unRealityWorks/OpenG2) (MIT): the `/data/enable_uvc` → `uvc,adb` → adb root route on the Goggles 2 / Integra.
 
 Thanks to all of them for sharing their work.
 
